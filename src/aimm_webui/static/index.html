@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Marketplace Monitor</title>
+  <link rel="stylesheet" href="/static/vendor/codemirror.css" />
+  <link rel="stylesheet" href="/static/vendor/dialog.css" />
+  <link rel="stylesheet" href="/static/app.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div id="login-screen" class="login-screen hidden">
+    <form id="login-form" class="login-form">
+      <h1 id="login-title">AI Marketplace Monitor</h1>
+      <p id="login-subtitle" class="subtitle" hidden></p>
+      <label>Username
+        <input type="text" name="username" autocomplete="username" required />
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required autofocus />
+      </label>
+      <button type="submit" id="login-submit">Sign in</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="header">
+      <div class="header-left">
+        <span class="brand">AI Marketplace Monitor</span>
+        <button id="aimm-version" class="version-link" title="aimm version: open Settings › About"></button>
+        <select id="tenant-select" class="tenant-select" title="The tenant (one user's configuration) to show" aria-label="Tenant" hidden></select>
+        <span id="config-name" class="config-name">—</span>
+      </div>
+      <div class="header-right">
+        <span id="monitor-status" class="status-chip status-warn" title="Last activity from the monitor">● monitor: idle</span>
+        <button id="run-btn" class="ghost small" title="Pause the monitor" aria-label="Pause the monitor">⏸</button>
+        <button id="search-btn" class="ghost small" title="Search all items now" aria-label="Search now">⟳</button>
+        <span id="page-links" class="page-links"></span>
+        <button id="settings-btn" class="ghost small" title="Settings: versions, export, logout" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+    <div id="error-banner" class="login-banner" role="status" hidden>
+      <span id="error-banner-text"></span>
+    </div>
+
+    <main class="main">
+      <section class="editor-pane">
+        <div class="editor-toolbar">
+          <select id="file-select" class="file-select" title="The config file to edit" aria-label="Config file" hidden></select>
+          <div class="add-dropdown" id="add-dropdown">
+            <button id="add-btn" class="toolbar-btn">+ Add section ▾</button>
+            <div id="add-menu" class="add-menu hidden">
+              <button data-prefix="item">Item to watch</button>
+              <button data-prefix="marketplace" hidden>Marketplace</button>
+              <button data-prefix="ai" hidden>AI service</button>
+              <button data-prefix="notification" hidden>Notification channel</button>
+            </div>
+          </div>
+          <div class="toolbar-spacer"></div>
+          <button id="save-btn" class="toolbar-btn save-btn" disabled>Save</button>
+        </div>
+        <div class="editor-with-gutter">
+          <div id="gutter" class="gutter"><div id="gutter-inner" class="gutter-inner"></div></div>
+          <div id="editor-host"></div>
+        </div>
+        <div id="editor-status" class="editor-status"></div>
+      </section>
+
+      <section class="chat-pane">
+        <div class="chat-toolbar">
+          <span class="pane-title">Configure</span>
+          <span id="chat-scope" class="chat-scope"></span>
+          <button id="chat-end" class="toolbar-btn" title="End the chat; changes already saved stay saved" hidden>End chat</button>
+        </div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form" hidden>
+          <textarea id="chat-input" rows="1" placeholder="Message the assistant…" aria-label="Message the assistant"></textarea>
+          <button id="chat-send" class="toolbar-btn" type="submit" title="Send (Enter); Shift+Enter for a new line">Send</button>
+        </form>
+        <div id="chat-hint" class="chat-hint" hidden>Pick an option above.</div>
+      </section>
+
+      <section class="logs-pane">
+        <div class="logs-toolbar">
+          <div class="view-switch" role="tablist" aria-label="Show">
+            <button data-view="logs" class="chip active" role="tab" aria-selected="true">Logs</button>
+            <button data-view="listings" class="chip" role="tab" aria-selected="false" title="Every listing aimm evaluated, and what it decided">Listings</button>
+          </div>
+          <div id="logs-controls" class="toolbar-group">
+            <div class="level-chips">
+              <button data-level="ALL" class="chip active">All</button>
+              <button data-level="WARNING" class="chip" title="Warnings and errors">Problems</button>
+              <button data-level="ERROR" class="chip">Errors</button>
+            </div>
+            <input id="log-filter" class="text-filter" type="search" placeholder="Text filter…" />
+            <label class="autoscroll">
+              <input id="autoscroll" type="checkbox" checked /> auto-scroll
+            </label>
+          </div>
+          <div id="listings-controls" class="toolbar-group" hidden>
+            <select id="eval-item" title="Filter by item"><option value="">Any item</option></select>
+            <select id="eval-stage" title="Filter by decision">
+              <option value="">Any decision</option>
+              <option value="notified">Notified</option>
+              <option value="rejected">Rejected by AI</option>
+              <option value="excluded">Excluded</option>
+            </select>
+            <select id="eval-rating" title="Minimum AI rating">
+              <option value="">Any rating</option>
+              <option value="3">≥ 3</option>
+              <option value="4">≥ 4</option>
+              <option value="5">= 5</option>
+            </select>
+            <input id="eval-filter" class="text-filter" type="search" placeholder="Text filter…" />
+            <button id="eval-export" class="chip" title="Download the listings shown as CSV">⬇ CSV</button>
+          </div>
+        </div>
+        <div id="logs" class="logs"></div>
+        <div id="listings" class="listings" hidden></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="ws-status">● connecting…</span>
+      <span id="mtime"></span>
+    </footer>
+  </div>
+
+  <!-- Section form modal -->
+  <div id="form-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card form-modal-card">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Edit section</h2>
+        <button class="modal-close" id="form-modal-close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="form-modal-hint" class="modal-hint" hidden></p>
+        <form id="section-form" class="section-form" autocomplete="off"></form>
+        <div id="form-error" class="error" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="form-cancel" class="ghost">Cancel</button>
+        <button type="button" id="form-save" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings dialog (same modal component as the section editor) -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button class="modal-close" id="settings-close" aria-label="Close">×</button>
+      </div>
+      <div class="settings-layout">
+        <nav class="settings-nav" id="settings-nav">
+          <button data-settings-tab="about" class="active">About</button>
+          <button data-settings-tab="plugins">Plugins</button>
+          <button data-settings-tab="account">Account</button>
+        </nav>
+        <div class="modal-body settings-body">
+          <section class="settings-section" data-settings-section="about">
+            <h3>About</h3>
+            <p>AI Marketplace Monitor <span id="settings-version" class="settings-version"></span></p>
+            <p class="modal-hint">aimm and its plugins:</p>
+            <ul id="settings-versions" class="settings-versions"></ul>
+          </section>
+          <section class="settings-section" data-settings-section="plugins" hidden>
+            <h3>Plugins</h3>
+            <p class="modal-hint" id="plugins-hint">Marketplaces, AI services and notification channels are plugins: install the ones you use.</p>
+            <p class="modal-hint" id="plugins-status" hidden></p>
+            <div class="settings-rows" id="plugins-list"></div>
+            <div class="settings-row" id="plugins-url-row">
+              <div class="settings-row-main">
+                <div class="settings-row-name">Install from a URL</div>
+                <input id="plugins-url" type="text" spellcheck="false" placeholder="git+https://github.com/BoPeng/aimm-facebook" />
+              </div>
+              <div class="settings-row-actions"><button id="plugins-url-btn">Install</button></div>
+            </div>
+          </section>
+          <section class="settings-section" data-settings-section="account" hidden>
+            <h3>Account</h3>
+            <div class="settings-row">
+              <span>Download every listing aimm notified you of, with its AI rating, as a CSV file.</span>
+              <button id="export-csv-btn" title="Download the notified listings as CSV">⬇ Export CSV</button>
+            </div>
+            <div class="settings-row" id="signed-in-row" hidden>
+              <span id="signed-in-text"></span>
+            </div>
+            <div class="settings-row" id="logout-row">
+              <span>Sign out of the web UI.</span>
+              <button id="logout-btn">Logout</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    Load the vendored toml-edit-js (Rust→WASM port of toml_edit).
+    Initializes once and exposes parse/edit/stringify on window.tomlEdit
+    so the classic app.js script can call it after init resolves.
+  -->
+  <script type="module">
+    import init, { parse, edit, stringify } from "/static/vendor/toml-edit-js/shims.js";
+    window.tomlEditReady = (async () => {
+      try {
+        await init();
+        window.tomlEdit = { parse, edit, stringify };
+        document.dispatchEvent(new Event("tomlEditReady"));
+      } catch (err) {
+        console.error("toml-edit-js failed to initialize:", err);
+        window.tomlEdit = null;
+        document.dispatchEvent(new Event("tomlEditReady"));
+      }
+    })();
+  </script>
+  <script src="/static/vendor/codemirror.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

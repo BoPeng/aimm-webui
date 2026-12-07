@@ -1,0 +1,105 @@
+[
+  {
+    "name": "ai-marketplace-monitor",
+    "kind": "core",
+    "summary": "aimm itself: searches, AI ratings, notifications and digests.",
+    "homepage": "https://github.com/BoPeng/aimm-core"
+  },
+  {
+    "name": "aimm-webui",
+    "kind": "web",
+    "summary": "This web UI (aimm webui).",
+    "homepage": "https://github.com/BoPeng/aimm-webui"
+  },
+  {
+    "name": "aimm-configure",
+    "kind": "configure",
+    "summary": "A chat that writes your configuration (aimm configure, and the chat on this page).",
+    "homepage": "https://github.com/BoPeng/aimm-configure"
+  },
+  {
+    "name": "aimm-mcp",
+    "kind": "mcp",
+    "summary": "An MCP server, so that Claude Code, Codex or another MCP client can configure and use aimm (stdio, or /mcp in the web UI).",
+    "homepage": "https://github.com/BoPeng/aimm-mcp"
+  },
+  {
+    "name": "aimm-ebay",
+    "kind": "marketplace",
+    "summary": "eBay, through eBay's Browse API (with eBay developer keys).",
+    "homepage": "https://github.com/unitysvc-labs/aimm-ebay"
+  },
+  {
+    "name": "aimm-facebook",
+    "kind": "marketplace",
+    "summary": "Facebook Marketplace, in a browser, logged in with your account. For personal use; not on PyPI.",
+    "homepage": "https://github.com/BoPeng/aimm-facebook",
+    "source": "git+https://github.com/BoPeng/aimm-facebook"
+  },
+  {
+    "name": "aimm-browser",
+    "kind": "browser",
+    "summary": "The shared browser of marketplaces that need one (installed with them).",
+    "homepage": "https://github.com/BoPeng/aimm-browser"
+  },
+  {
+    "name": "aimm-unitysvc",
+    "kind": "ai, notification",
+    "summary": "UnitySVC: AI tiers and notifications (inbox, email, Discord, ...) with one key.",
+    "homepage": "https://github.com/unitysvc-labs/aimm-unitysvc"
+  },
+  {
+    "name": "aimm-openai",
+    "kind": "ai",
+    "summary": "OpenAI, DeepSeek, Gemini and other OpenAI-compatible AI services.",
+    "homepage": "https://github.com/BoPeng/aimm-openai"
+  },
+  {
+    "name": "aimm-anthropic",
+    "kind": "ai",
+    "summary": "Anthropic's Claude.",
+    "homepage": "https://github.com/BoPeng/aimm-anthropic"
+  },
+  {
+    "name": "aimm-ollama",
+    "kind": "ai",
+    "summary": "Rate listings with a model you host yourself, with Ollama: no account or API key.",
+    "homepage": "https://github.com/BoPeng/aimm-ollama"
+  },
+  {
+    "name": "aimm-subscription",
+    "kind": "ai",
+    "summary": "Rate listings with an AI command-line tool signed in with your subscription (e.g. Claude Code), instead of paying per token.",
+    "homepage": "https://github.com/BoPeng/aimm-subscription"
+  },
+  {
+    "name": "aimm-email",
+    "kind": "notification",
+    "summary": "Email over SMTP, with Gmail settings built in; the full daily digest.",
+    "homepage": "https://github.com/BoPeng/aimm-email"
+  },
+  {
+    "name": "aimm-pushover",
+    "kind": "notification",
+    "summary": "Pushover notifications.",
+    "homepage": "https://github.com/BoPeng/aimm-pushover"
+  },
+  {
+    "name": "aimm-ntfy",
+    "kind": "notification",
+    "summary": "ntfy notifications (ntfy.sh or your own server).",
+    "homepage": "https://github.com/BoPeng/aimm-ntfy"
+  },
+  {
+    "name": "aimm-pushbullet",
+    "kind": "notification",
+    "summary": "Pushbullet notifications.",
+    "homepage": "https://github.com/BoPeng/aimm-pushbullet"
+  },
+  {
+    "name": "aimm-telegram",
+    "kind": "notification",
+    "summary": "Telegram messages from your bot.",
+    "homepage": "https://github.com/BoPeng/aimm-telegram"
+  }
+]

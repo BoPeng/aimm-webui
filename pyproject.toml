@@ -1,0 +1,128 @@
+[project]
+name = "aimm-webui"
+version = "0.1.0"
+description = "The web UI of AI Marketplace Monitor: `aimm webui`"
+readme = "README.md"
+authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later" }
+keywords = ["ai-marketplace-monitor", "aimm", "webui"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: GNU Affero General Public License v3",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "ai-marketplace-monitor>=1.0.0.dev0,<2",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "websockets>=12",
+]
+
+[project.optional-dependencies]
+# the configure chat
+configure = ["aimm-configure"]
+# AIMM_WEBUI_AUTH=authentik or cloudflare: the proxy's signed tokens
+jwt = ["pyjwt[crypto]>=2.8"]
+
+[project.urls]
+Homepage = "https://github.com/BoPeng/aimm-webui"
+
+[project.entry-points."ai_marketplace_monitor.commands"]
+webui = "aimm_webui.cli:add_command"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=1.1.0", "mypy>=1.10", "httpx>=0.27"]
+
+[tool.uv.sources]
+# develop against the core in the sibling checkout
+ai-marketplace-monitor = { path = "../aimm-core", editable = true }
+aimm-configure = { path = "../aimm-configure", editable = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.mypy]
+warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = ["jwt"]
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py310"
+output-format = "full"
+line-length = 99
+fix = true
+
+[tool.ruff.lint]
+ignore = [
+  "ANN202", # **kwargs: Any
+  "ANN401",
+  "ANN002",
+  "ANN003",
+  "E722",
+  "G004",
+  "S311",
+  "B017",
+  "S105",   # hardcoded passwords (false positives in test data)
+  "S106",
+  "G003",
+  "S101",   # use of assert
+  "BLE001", # blank exception
+  "C901",   # too complex (function name too long etc)
+  "D100",   # docstring
+  "D101",   # docstring
+  "D102",   # docstring
+  "D103",   # docstring
+  "D107",   # docstring
+  "D415",   # docstring
+  "ERA001", # commented code
+  "S108",   # use of /tmp
+  "S603",   # subprocess.run security
+  "S607",   # subprocess.run with relative path
+  "E501",   # line too long
+  "S112",   # logging try/except/continue
+]
+select = [
+  "E",
+  "F",
+  "W",   # flake8
+  "C",   # mccabe
+  "I",   # isort
+  "N",   # pep8-naming
+  "D",   # flake8-docstrings
+  "ANN", # flake8-annotations
+  "S",   # flake8-bandit
+  "BLE", # flake8-blind-except
+  "B",   # flake8-bugbear
+  "A",   # flake8-builtins
+  "G",   # flake8-logging-format
+  "ERA", # eradicate
+  "ISC", # flake8-implicit-str-concat
+  "RUF", # Ruff-specific rules
+]
+
+unfixable = [
+  "ERA", # Don't remove commented-out code
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Cookie", "fastapi.Query"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aimm_webui"]
+known-third-party = ["ai_marketplace_monitor"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN", "S", "N802"]
+
+[tool.black]
+line-length = 99

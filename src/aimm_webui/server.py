@@ -536,6 +536,8 @@ def create_app(
             raise HTTPException(status_code=404, detail=str(e)) from None
         if error is not None:
             code = 409 if error.startswith("conflict") else 400
+            if need_files().get(file_id).read_only:
+                code = 403
             return JSONResponse(
                 status_code=code, content={"ok": False, "error": error, "mtime": mtime}
             )
@@ -600,6 +602,12 @@ def create_app(
             target = need_files().get(file)
         except (KeyError, HTTPException) as e:
             await websocket.send_json({"type": "message", "kind": "error", "text": str(e)})
+            await websocket.send_json({"type": "done", "exit_code": 1})
+            await websocket.close()
+            return
+        if target.read_only:
+            text = f"{target.path.name} is read-only: choose another file to change."
+            await websocket.send_json({"type": "message", "kind": "error", "text": text})
             await websocket.send_json({"type": "done", "exit_code": 1})
             await websocket.close()
             return

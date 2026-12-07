@@ -112,6 +112,11 @@ class ConfigFile:
     # the tenant whose file it is (the base: "default" when there are no tenants' files)
     tenant: str | None
 
+    @property
+    def read_only(self: "ConfigFile") -> bool:
+        """Whether the page may not change the file: it exists and is not writable."""
+        return self.path.is_file() and not os.access(self.path, os.W_OK)
+
     def info(self: "ConfigFile") -> Dict[str, Any]:
         exists = self.path.is_file()
         stat = self.path.stat() if exists else None
@@ -122,6 +127,7 @@ class ConfigFile:
             "kind": "base" if self.id == BASE else "tenant",
             "tenant": self.tenant,
             "exists": exists,
+            "read_only": self.read_only,
             "mtime": stat.st_mtime if stat else None,
             "size": stat.st_size if stat else 0,
         }
@@ -214,6 +220,8 @@ class ConfigFiles:
         """
         found = self.get(file_id)
         current = found.path.stat().st_mtime if found.path.is_file() else None
+        if found.read_only:
+            return current, f"{found.path.name} is read-only."
         if base_mtime is not None and current is not None and abs(current - base_mtime) > 0.001:
             return current, "conflict: the file changed on disk"
         content = self.restore(file_id, content)

@@ -1,6 +1,6 @@
 [project]
 name = "aimm-webui"
-version = "0.1.1"
+version = "0.1.2"
 description = "The web UI of AI Marketplace Monitor: `aimm webui`"
 readme = "README.md"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]

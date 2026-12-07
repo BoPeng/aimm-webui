@@ -25,6 +25,8 @@ and serves a web page beside it, at http://127.0.0.1:8467 by default. On the pag
 - With `--config FILE`, it edits `FILE`, your own file laid over `config.toml`, which it shows
   read-only. The chat edits `FILE` too.
 - A file that is not writable is read-only.
+- Users with files in `config.d` are monitored and shown, but the page edits only
+  `config.toml`; each edits their own file with `aimm configure --config`.
 
 ## MCP
 

@@ -153,6 +153,13 @@ def _read(path: Path) -> Dict[str, Any]:
     return _parse(path.read_text("utf-8")) if path.is_file() else {}
 
 
+def _read_or_empty(path: Path) -> Dict[str, Any]:
+    try:
+        return _read(path) if path.is_file() else {}
+    except Exception:  # a config that cannot be read is shown, and fixed, on the page
+        return {}
+
+
 class ConfigFiles:
     """The config files of a ``FileSource``: list, read, check and save them."""
 
@@ -163,6 +170,8 @@ class ConfigFiles:
         # the user's own file over the base (--config), if one was given
         self.layer: Path | None = source.layer_path
         self.tenant_paths = list(source.tenant_paths)
+        # for config.d: the users' files are theirs to edit, not this page's
+        self.source = source
         self.logger = logger
         # the secrets of each file, from its last read
         self._secrets: Dict[str, SecretMap] = {}
@@ -173,7 +182,11 @@ class ConfigFiles:
                 ConfigFile(BASE, self.base, None, under_layer=True),
                 ConfigFile(LAYER, self.layer, DEFAULT_TENANT),
             ]
-        found = [ConfigFile(BASE, self.base, None if self.tenant_paths else DEFAULT_TENANT)]
+        # with other users (config.d), config.toml is a user only if it has items of its own
+        others = bool(self.tenant_paths) or (
+            bool(self.source.user_files()) and not _read_or_empty(self.base).get("item")
+        )
+        found = [ConfigFile(BASE, self.base, None if others else DEFAULT_TENANT)]
         found += [ConfigFile(TENANT_PREFIX + p.stem, p, p.stem) for p in self.tenant_paths]
         return found
 

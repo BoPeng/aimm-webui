@@ -75,7 +75,7 @@ mimetypes.add_type("application/wasm", ".wasm")
 
 STATIC_DIR = Path(__file__).parent / "static"
 # the option naming a section's provider, by kind of section (see plugins.Registry)
-FORM_KINDS = ("marketplace", "ai", "notification")
+FORM_KINDS = ("marketplace", "ai", "notification", "email")
 
 
 class Login(BaseModel):

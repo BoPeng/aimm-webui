@@ -46,6 +46,7 @@ GROUPS = (
     "aimm_core.marketplaces",
     "aimm_core.ai",
     "aimm_core.notification",
+    "aimm_core.email",
     "aimm_core.store",
     "aimm_core.commands",
 )

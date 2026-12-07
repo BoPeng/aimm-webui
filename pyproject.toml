@@ -1,6 +1,6 @@
 [project]
 name = "aimm-webui"
-version = "0.1.0"
+version = "0.1.1"
 description = "The web UI of AI Marketplace Monitor: `aimm webui`"
 readme = "README.md"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
@@ -13,7 +13,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
 ]
 dependencies = [
-  "aimm-core>=0.1.0,<1",
+  "aimm-core>=0.1.1,<1",
   "fastapi>=0.110",
   "uvicorn>=0.29",
   "websockets>=12",

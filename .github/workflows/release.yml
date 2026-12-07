@@ -13,6 +13,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # the environment PyPI's trusted publisher names
+    environment: pypi
     steps:
       - uses: actions/checkout@v7
 

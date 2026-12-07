@@ -21,7 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # the configure chat
-configure = ["aimm-configure"]
+configure = ["aimm-configure>=0.1.2"]
 # AIMM_WEBUI_AUTH=authentik or cloudflare: the proxy's signed tokens
 jwt = ["pyjwt[crypto]>=2.8"]
 

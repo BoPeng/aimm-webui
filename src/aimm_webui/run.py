@@ -15,7 +15,14 @@ import socket
 from typing import Any, Iterator, List
 
 import uvicorn
-from aimm_core.cli import base_config, layer_file, open_engine, run_engine, setup_logging
+from aimm_core.cli import (
+    account_name,
+    base_config,
+    layer_file,
+    open_engine,
+    run_engine,
+    setup_logging,
+)
 from aimm_core.engine import Engine
 from aimm_core.utils import hilight
 
@@ -106,7 +113,8 @@ def announce_mcp(logger: logging.Logger, mcp: Any, url: str) -> None:
 def run(args: argparse.Namespace) -> int:
     """Run the engine and the web UI until interrupted; the exit code."""
     base = base_config(args.path)
-    logger = setup_logging(args.verbose, base.parent)
+    own = args.layer if args.layer is not None and args.layer.resolve() != base else None
+    logger = setup_logging(args.verbose, base.parent, account=account_name(own))
     handler = LogBroadcastHandler()
     logging.getLogger().addHandler(handler)
     try:

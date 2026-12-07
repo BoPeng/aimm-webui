@@ -70,4 +70,4 @@ def test_aimm_webui_serves_the_page(tmp_path: Path) -> None:
     assert process.returncode == 0, output
     assert f"The web UI is at http://127.0.0.1:{port}" in output.replace("\n", " ")
     # the database and the log are next to the config, never in the real home
-    assert (tmp_path / "aimm.db").exists()
+    assert (tmp_path / "default.db").exists()

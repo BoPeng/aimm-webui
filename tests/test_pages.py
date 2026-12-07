@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any, Iterator, Sequence
 
 import pytest
-from ai_marketplace_monitor.engine import Engine
-from ai_marketplace_monitor.testing import DemoMarketplace
+from aimm_core.engine import Engine
+from aimm_core.testing import DemoMarketplace
 from conftest import ORIGIN, signed_in
 from fastapi import APIRouter
 from fastapi.testclient import TestClient

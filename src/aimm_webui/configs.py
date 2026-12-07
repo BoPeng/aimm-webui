@@ -25,8 +25,8 @@ from logging import Logger
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Tuple
 
-from ai_marketplace_monitor.config import Config
-from ai_marketplace_monitor.engine import (
+from aimm_core.config import Config
+from aimm_core.engine import (
     DEFAULT_TENANT,
     FileSource,
     TenantData,
@@ -34,7 +34,7 @@ from ai_marketplace_monitor.engine import (
     monitor_settings,
     tenant_config_data,
 )
-from ai_marketplace_monitor.utils import is_sensitive_key
+from aimm_core.utils import is_sensitive_key
 
 from .logs import plain
 

@@ -17,7 +17,7 @@ from typing import Any, Dict, Iterator
 
 import httpx
 import pytest
-from ai_marketplace_monitor.engine import Engine
+from aimm_core.engine import Engine
 from fastapi.testclient import TestClient
 
 from aimm_webui import mcp_server

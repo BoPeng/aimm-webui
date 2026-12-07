@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterator
 
 import pytest
-from ai_marketplace_monitor.engine import Engine, EngineOptions, FileSource
-from ai_marketplace_monitor.testing import MemoryStore, install_demo_providers
+from aimm_core.engine import Engine, EngineOptions, FileSource
+from aimm_core.testing import MemoryStore, install_demo_providers
 from fastapi.testclient import TestClient
 
 from aimm_webui.auth import Auth
@@ -53,7 +53,7 @@ ORIGIN = {"origin": "http://testserver"}
 @pytest.fixture(autouse=True)
 def demo_providers(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     install_demo_providers(monkeypatch)
-    # never the real ~/.ai-marketplace-monitor
+    # never the real ~/.aimm
     monkeypatch.setenv("AIMM_HOME", str(tmp_path / "home"))
     for name in (
         "AIMM_WEBUI_AUTH",

@@ -6,14 +6,14 @@ readme = "README.md"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
 requires-python = ">=3.10"
 license = { text = "AGPL-3.0-or-later" }
-keywords = ["ai-marketplace-monitor", "aimm", "webui"]
+keywords = ["aimm-core", "aimm", "webui"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: GNU Affero General Public License v3",
   "Programming Language :: Python :: 3",
 ]
 dependencies = [
-  "ai-marketplace-monitor>=1.0.0.dev0,<2",
+  "aimm-core>=0.1.0,<1",
   "fastapi>=0.110",
   "uvicorn>=0.29",
   "websockets>=12",
@@ -28,7 +28,7 @@ jwt = ["pyjwt[crypto]>=2.8"]
 [project.urls]
 Homepage = "https://github.com/BoPeng/aimm-webui"
 
-[project.entry-points."ai_marketplace_monitor.commands"]
+[project.entry-points."aimm_core.commands"]
 webui = "aimm_webui.cli:add_command"
 
 [build-system]
@@ -40,7 +40,7 @@ dev = ["pytest>=8", "pytest-asyncio>=1.1.0", "mypy>=1.10", "httpx>=0.27"]
 
 [tool.uv.sources]
 # develop against the core in the sibling checkout
-ai-marketplace-monitor = { path = "../aimm-core", editable = true }
+aimm-core = { path = "../aimm-core", editable = true }
 aimm-configure = { path = "../aimm-configure", editable = true }
 
 [tool.pytest.ini_options]
@@ -116,7 +116,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Cookie", "fastapi.Query"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["aimm_webui"]
-known-third-party = ["ai_marketplace_monitor"]
+known-third-party = ["aimm_core"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

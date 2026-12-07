@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterator, List
 
 import pytest
-from ai_marketplace_monitor.engine import Engine
+from aimm_core.engine import Engine
 from conftest import signed_in
 from fastapi.testclient import TestClient
 
@@ -67,7 +67,7 @@ def wait(manager: PluginManager) -> None:
 def test_the_catalog_names_every_known_package() -> None:
     names = [p["name"] for p in plugins.catalog()]
     assert {
-        "ai-marketplace-monitor",
+        "aimm-core",
         "aimm-webui",
         "aimm-mcp",
         "aimm-ebay",
@@ -81,9 +81,7 @@ def test_the_list_marks_what_is_installed_and_what_pypi_has(manager: PluginManag
     listing = manager.listing()
     rows = {p["name"]: p for p in listing["plugins"]}
     # aimm and this web UI are installed, and never removed here
-    assert (
-        rows["ai-marketplace-monitor"]["installed"] and rows["ai-marketplace-monitor"]["protected"]
-    )
+    assert rows["aimm-core"]["installed"] and rows["aimm-core"]["protected"]
     assert rows["aimm-webui"]["installed"] and rows["aimm-webui"]["protected"]
     assert rows["aimm-ebay"]["latest"] == "0.2.0" and rows["aimm-ebay"]["on_pypi"]
     assert rows["aimm-pushover"]["on_pypi"] is False
@@ -155,7 +153,7 @@ def test_aimm_and_the_web_ui_cannot_be_uninstalled(
     plugin_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("AIMM_WEBUI_PLUGINS", "1")
-    for name in ("ai-marketplace-monitor", "aimm-webui"):
+    for name in ("aimm-core", "aimm-webui"):
         response = plugin_client.post("/api/plugins/uninstall", json={"name": name})
         assert response.status_code == 400 and "cannot be removed" in response.json()["detail"]
 

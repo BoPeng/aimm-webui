@@ -7,8 +7,8 @@ import io
 import time
 from typing import Any, Dict, Iterable, Iterator, List
 
-from ai_marketplace_monitor.engine import Engine
-from ai_marketplace_monitor.evaluations import EXCLUDED, NOTIFIED, REJECTED, iter_evaluations
+from aimm_core.engine import Engine
+from aimm_core.evaluations import EXCLUDED, NOTIFIED, REJECTED, iter_evaluations
 
 STAGES = (EXCLUDED, REJECTED, NOTIFIED)
 SORT_KEYS = ("time", "rating")

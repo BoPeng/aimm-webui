@@ -34,10 +34,10 @@ import time
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, List
 
-from ai_marketplace_monitor import __version__ as aimm_version
-from ai_marketplace_monitor.cli import versions
-from ai_marketplace_monitor.engine import Engine, FileSource
-from ai_marketplace_monitor.plugins import registries
+from aimm_core import __version__ as aimm_version
+from aimm_core.cli import versions
+from aimm_core.engine import Engine, FileSource
+from aimm_core.plugins import registries
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles

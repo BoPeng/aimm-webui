@@ -16,9 +16,9 @@ from pathlib import Path
 from typing import Any, Iterator, List
 
 import uvicorn
-from ai_marketplace_monitor.cli import base_config, open_engine, run_engine, setup_logging
-from ai_marketplace_monitor.engine import Engine
-from ai_marketplace_monitor.utils import hilight
+from aimm_core.cli import base_config, open_engine, run_engine, setup_logging
+from aimm_core.engine import Engine
+from aimm_core.utils import hilight
 
 from .auth import LOOPBACK, Auth, resolve_auth
 from .logs import LogBroadcastHandler

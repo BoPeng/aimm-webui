@@ -75,7 +75,7 @@
   {
     "name": "aimm-email",
     "kind": "email",
-    "summary": "Gmail settings for email (any other SMTP server needs no plugin).",
+    "summary": "Email settings of Gmail, Yahoo, iCloud, Zoho, Sohu, QQ and others (any SMTP server needs no plugin).",
     "homepage": "https://github.com/BoPeng/aimm-email"
   },
   {

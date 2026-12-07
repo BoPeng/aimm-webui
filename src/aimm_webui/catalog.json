@@ -67,10 +67,10 @@
     "homepage": "https://github.com/BoPeng/aimm-ollama"
   },
   {
-    "name": "aimm-subscription",
+    "name": "aimm-ai-subscription",
     "kind": "ai",
     "summary": "Rate listings with an AI command-line tool signed in with your subscription (e.g. Claude Code), instead of paying per token.",
-    "homepage": "https://github.com/BoPeng/aimm-subscription"
+    "homepage": "https://github.com/BoPeng/aimm-ai-subscription"
   },
   {
     "name": "aimm-email",

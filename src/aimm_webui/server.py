@@ -58,7 +58,12 @@ from .auth import (
     origin_matches_host,
 )
 from .chat import configure_module, run_chat
-from .configs import BASE, ConfigFiles, sections
+from .configs import (
+    BASE,
+    LAYER,
+    ConfigFiles,
+    sections,
+)
 from .logs import LogBroadcastHandler, plain
 from .pages import (
     VncSettings,
@@ -612,7 +617,8 @@ def create_app(
             await websocket.close()
             return
         base = None if target.id == BASE else need_files().base
-        await run_chat(websocket, target.path, base, logger, saved=reload_config)
+        layer = target.id == LAYER
+        await run_chat(websocket, target.path, base, logger, saved=reload_config, layer=layer)
         with contextlib.suppress(RuntimeError):
             await websocket.close()
 

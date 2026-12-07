@@ -167,7 +167,7 @@ def test_aimm_webui_serves_mcp(tmp_path: Path, no_mcp: bool) -> None:
     port = _free_port()
     env = {**os.environ, "AIMM_HOME": str(home), "HOME": str(tmp_path)}
     env.pop("AIMM_WEBUI_AUTH", None)
-    command = [_aimm(), "webui", "-r", str(config), "--port", str(port)]
+    command = [_aimm(), "webui", "--base", str(config), "--port", str(port)]
     process = subprocess.Popen(
         command + (["--no-mcp"] if no_mcp else []),
         env=env,

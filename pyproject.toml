@@ -13,7 +13,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
 ]
 dependencies = [
-  "aimm-core>=0.1.1,<1",
+  "aimm-core>=0.1.2,<1",
   "fastapi>=0.110",
   "uvicorn>=0.29",
   "websockets>=12",

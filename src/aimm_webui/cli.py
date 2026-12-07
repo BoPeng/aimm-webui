@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
-from aimm_core.cli import config_options, tenant_files
+from aimm_core.cli import config_options
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8467
@@ -18,7 +18,6 @@ DEFAULT_PORT = 8467
 def add_command(commands: Any) -> None:
     """Add ``aimm webui`` to aimm's commands (the ``aimm_core.commands`` hook)."""
     sub = commands.add_parser("webui", help="run the monitor with its web UI")
-    tenant_files(sub)
     config_options(sub)
     sub.add_argument(
         "--host",

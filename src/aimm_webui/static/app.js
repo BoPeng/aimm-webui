@@ -233,7 +233,11 @@
 
   // The config files: the base config, and each tenant's file. The editor shows one.
   const fileLabel = (f) =>
-    (f.kind === "base" ? (f.tenant ? f.name : `${f.name} (base config)`) : `${f.name} (tenant ${f.tenant})`) +
+    (f.kind === "layer"
+      ? `${f.name} (your settings)`
+      : f.kind === "base"
+        ? f.tenant ? f.name : `${f.name} (base config)`
+        : `${f.name} (tenant ${f.tenant})`) +
     (f.read_only ? " 🔒 read-only" : "");
 
   const renderFileSelect = () => {

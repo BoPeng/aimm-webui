@@ -5,21 +5,26 @@ The web UI of [AI Marketplace Monitor](https://github.com/BoPeng/aimm-core)
 
 ```bash
 pip install aimm-webui            # and aimm-configure for the chat, aimm-mcp for /mcp
-aimm webui [FILE...] [-r BASE] [--host 127.0.0.1] [--port 8467] [--no-mcp]
+aimm webui [--config FILE] [--base config.toml] [--host 127.0.0.1] [--port 8467] [--no-mcp]
 ```
 
-`aimm webui` runs the monitor exactly as `aimm run` does (the same files, tenants, database and
-log), and serves a web page beside it, at http://127.0.0.1:8467 by default. On the page you can:
+`aimm webui` runs the monitor exactly as `aimm run` does (the same files, database and log),
+and serves a web page beside it, at http://127.0.0.1:8467 by default. On the page you can:
 
-- edit the config files (the base config and each tenant's file) in an editor or in forms; a
-  file is saved only if aimm can use it, and the monitor uses it at once;
+- edit the configuration in an editor or in forms; a file is saved only if aimm can use it,
+  and the monitor uses it at once;
 - chat with the configuration assistant (needs `aimm-configure`), which edits the file shown;
 - follow the log as it is written;
 - see every listing aimm evaluated and what it decided, filter them, and download them as CSV;
-- pause and resume the monitor (or one tenant), and search now;
+- pause and resume the monitor, and search now;
 - open the pages plugins add, such as aimm-browser's browser view.
 
-With several tenants' files, a selector in the header picks the tenant shown.
+## Which file
+
+- Without `--config`, the page edits `~/.aimm/config.toml`.
+- With `--config FILE`, it edits `FILE`, your own file laid over `config.toml`, which it shows
+  read-only. The chat edits `FILE` too.
+- A file that is not writable is read-only.
 
 ## MCP
 

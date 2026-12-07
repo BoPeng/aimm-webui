@@ -1,6 +1,6 @@
 [
   {
-    "name": "ai-marketplace-monitor",
+    "name": "aimm-core",
     "kind": "core",
     "summary": "aimm itself: searches, AI ratings, notifications and digests.",
     "homepage": "https://github.com/BoPeng/aimm-core"

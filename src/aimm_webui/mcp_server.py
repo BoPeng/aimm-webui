@@ -12,7 +12,7 @@ import importlib
 import logging
 from typing import Any
 
-from ai_marketplace_monitor.engine import Engine
+from aimm_core.engine import Engine
 
 from .logs import LogBroadcastHandler
 

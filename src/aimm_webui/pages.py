@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping
 
-from ai_marketplace_monitor.plugins import provider_classes
+from aimm_core.plugins import provider_classes
 from fastapi import WebSocket, WebSocketDisconnect
 
 BROWSER = "browser"

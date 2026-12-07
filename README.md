@@ -32,7 +32,7 @@ starts, with the command to connect:
 
 ```bash
 claude mcp add --transport http aimm http://127.0.0.1:8467/mcp \
-  --header "Authorization: Bearer $(cat ~/.ai-marketplace-monitor/mcp-token)"
+  --header "Authorization: Bearer $(cat ~/.aimm/mcp-token)"
 ```
 
 `--no-mcp` turns it off.

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Iterator
 
 import pytest
-from ai_marketplace_monitor.engine import Engine
+from aimm_core.engine import Engine
 from conftest import ORIGIN, signed_in
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect

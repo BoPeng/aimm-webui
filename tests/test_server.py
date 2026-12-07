@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Any, Dict
 
 import pytest
-from ai_marketplace_monitor.engine import Engine
-from ai_marketplace_monitor.evaluations import EvaluationRecord, record_evaluation
+from aimm_core.engine import Engine
+from aimm_core.evaluations import EvaluationRecord, record_evaluation
 from conftest import ORIGIN, tenant_file
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
@@ -37,7 +37,7 @@ def test_status(client: TestClient) -> None:
     assert [f["id"] for f in status["config_files"]] == ["base", "tenant:alice", "tenant:bob"]
     assert status["monitor"]["paused"] is False
     assert status["open"] is True
-    assert {"name": "ai-marketplace-monitor", "version": status["version"]} in status["versions"]
+    assert {"name": "aimm-core", "version": status["version"]} in status["versions"]
 
 
 def test_pause_and_resume(client: TestClient, engine: Engine) -> None:
@@ -234,7 +234,7 @@ def test_web_sockets_need_the_web_uis_origin(client: TestClient) -> None:
 
 
 def test_forms(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    from ai_marketplace_monitor.testing import DemoMarketplace
+    from aimm_core.testing import DemoMarketplace
 
     schema = [{"key": "category", "label": "Category", "type": "text"}]
     monkeypatch.setattr(DemoMarketplace, "form_schema", classmethod(lambda cls: schema))

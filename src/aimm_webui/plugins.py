@@ -40,14 +40,14 @@ PYPI_TIMEOUT = 5.0
 # seconds an install or uninstall may take
 INSTALL_TIMEOUT = 15 * 60
 # the packages this page never removes: aimm, and the page itself
-PROTECTED = ("ai-marketplace-monitor", "aimm-webui")
+PROTECTED = ("aimm-core", "aimm-webui")
 # the entry point groups of aimm's plugins
 GROUPS = (
-    "ai_marketplace_monitor.marketplaces",
-    "ai_marketplace_monitor.ai",
-    "ai_marketplace_monitor.notification",
-    "ai_marketplace_monitor.store",
-    "ai_marketplace_monitor.commands",
+    "aimm_core.marketplaces",
+    "aimm_core.ai",
+    "aimm_core.notification",
+    "aimm_core.store",
+    "aimm_core.commands",
 )
 # a package name, as the catalog and the install-by-name request take it
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
@@ -93,7 +93,7 @@ def installed() -> Dict[str, str]:
     found: Dict[str, str] = {}
     for dist in distributions():
         name = normalize(dist.metadata["Name"] or "")
-        if name == "ai-marketplace-monitor" or _is_plugin(dist):
+        if name == "aimm-core" or _is_plugin(dist):
             found[name] = dist.version
     return found
 

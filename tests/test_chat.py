@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import pytest
-from ai_marketplace_monitor.engine import Engine
+from aimm_core.engine import Engine
 from conftest import ORIGIN, tenant_file
 from fastapi.testclient import TestClient
 

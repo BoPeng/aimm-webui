@@ -5,7 +5,7 @@ The web UI of [AI Marketplace Monitor](https://github.com/BoPeng/aimm-core)
 
 ```bash
 pip install aimm-webui            # and aimm-configure for the chat, aimm-mcp for /mcp
-aimm webui [--config FILE] [--base config.toml] [--host 127.0.0.1] [--port 8467] [--no-mcp]
+aimm webui [--config FILE] [--host 127.0.0.1] [--port 8467] [--no-mcp]
 ```
 
 `aimm webui` runs the monitor exactly as `aimm run` does (the same files, database and log),

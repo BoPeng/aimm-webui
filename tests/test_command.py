@@ -36,14 +36,13 @@ def test_the_command_is_registered() -> None:
 
 
 def test_aimm_webui_serves_the_page(tmp_path: Path) -> None:
-    home = tmp_path / "home"
     config = tmp_path / "config.toml"
     config.write_text("[monitor]\n")
     port = _free_port()
-    env = {**os.environ, "AIMM_HOME": str(home), "HOME": str(tmp_path)}
+    env = {**os.environ, "AIMM_HOME": str(tmp_path), "HOME": str(tmp_path)}
     env.pop("AIMM_WEBUI_AUTH", None)
     process = subprocess.Popen(
-        [_aimm(), "webui", "--base", str(config), "--port", str(port)],
+        [_aimm(), "webui", "--port", str(port)],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

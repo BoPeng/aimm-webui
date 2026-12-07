@@ -161,13 +161,13 @@ def test_without_aimm_mcp(
 @pytest.mark.parametrize("no_mcp", [False, True])
 def test_aimm_webui_serves_mcp(tmp_path: Path, no_mcp: bool) -> None:
     """The real command: /mcp answers (its lifespan runs in uvicorn), unless --no-mcp."""
-    home = tmp_path / "home"
+    home = tmp_path  # aimm's home: its config.toml, and the MCP token
     config = tmp_path / "config.toml"
     config.write_text("[monitor]\n")
     port = _free_port()
-    env = {**os.environ, "AIMM_HOME": str(home), "HOME": str(tmp_path)}
+    env = {**os.environ, "AIMM_HOME": str(tmp_path), "HOME": str(tmp_path)}
     env.pop("AIMM_WEBUI_AUTH", None)
-    command = [_aimm(), "webui", "--base", str(config), "--port", str(port)]
+    command = [_aimm(), "webui", "--port", str(port)]
     process = subprocess.Popen(
         command + (["--no-mcp"] if no_mcp else []),
         env=env,

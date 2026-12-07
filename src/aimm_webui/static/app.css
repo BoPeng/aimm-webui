@@ -1148,3 +1148,13 @@ html, body {
 .plugin-kind { font-weight: 400; font-size: 11px; color: var(--muted, #888); margin-left: 4px; }
 .plugin-version { font-family: var(--mono); font-size: 11px; margin-left: 4px; }
 #plugins-url { width: 100%; font-family: var(--mono); font-size: 12px; margin-top: 4px; }
+
+/* a read-only config file: nothing that would change it */
+.editor-pane.read-only .section-btn,
+.editor-pane.read-only #add-dropdown,
+.editor-pane.read-only #save-btn {
+  display: none;
+}
+.chat-welcome .chat-scope { white-space: normal; }
+.chat-start:disabled { opacity: 0.5; cursor: default; }
+.chat-start:disabled:hover { background: var(--accent); }

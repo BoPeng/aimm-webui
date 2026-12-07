@@ -18,7 +18,9 @@ def calls(monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
     """Install a fake aimm_configure; the calls of its chat()."""
     found: List[Dict[str, Any]] = []
 
-    async def chat(file: Path, ui: Any, *, base: Path | None = None, logger: Any = None) -> bool:
+    async def chat(
+        file: Path, ui: Any, *, base: Path | None = None, logger: Any = None, layer: bool = False
+    ) -> bool:
         found.append({"file": file, "base": base})
         await ui.say("Hello! What do you want to find?", "assistant")
         what = await ui.ask("You")
@@ -101,6 +103,20 @@ def test_without_aimm_configure(client: TestClient, monkeypatch: pytest.MonkeyPa
     with client.websocket_connect("/ws/configure", headers=ORIGIN) as ws:
         message = ws.receive_json()
         assert message["kind"] == "error" and "pip install aimm-configure" in message["text"]
+        assert ws.receive_json()["exit_code"] == 1
+
+
+def test_an_older_aimm_configure(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 0.1.1's chat: it knows nothing of --config files, or of read-only ones
+    async def chat(file: Path, ui: Any, *, base: Path | None = None, logger: Any = None) -> bool:
+        raise AssertionError("not to be called")
+
+    module = types.ModuleType("aimm_configure")
+    module.chat = chat  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "aimm_configure", module)
+    with client.websocket_connect("/ws/configure", headers=ORIGIN) as ws:
+        message = ws.receive_json()
+        assert message["kind"] == "error" and 'aimm-configure>=0.1.2"' in message["text"]
         assert ws.receive_json()["exit_code"] == 1
 
 

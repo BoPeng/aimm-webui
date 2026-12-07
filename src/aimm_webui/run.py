@@ -12,11 +12,17 @@ import asyncio
 import contextlib
 import logging
 import socket
-from pathlib import Path
 from typing import Any, Iterator, List
 
 import uvicorn
-from aimm_core.cli import base_config, open_engine, run_engine, setup_logging
+from aimm_core.cli import (
+    account_name,
+    base_config,
+    layer_file,
+    open_engine,
+    run_engine,
+    setup_logging,
+)
 from aimm_core.engine import Engine
 from aimm_core.utils import hilight
 
@@ -107,24 +113,27 @@ def announce_mcp(logger: logging.Logger, mcp: Any, url: str) -> None:
 def run(args: argparse.Namespace) -> int:
     """Run the engine and the web UI until interrupted; the exit code."""
     base = base_config(args.path)
-    logger = setup_logging(args.verbose, base.parent)
+    own = args.layer if args.layer is not None and args.layer.resolve() != base else None
+    logger = setup_logging(args.verbose, base.parent, account=account_name(own))
     handler = LogBroadcastHandler()
     logging.getLogger().addHandler(handler)
-    missing = [str(p) for p in args.tenants if not Path(p).expanduser().is_file()]
-    if missing:
-        logger.error(f"""{hilight("[Config]", "fail")} No such file: {", ".join(missing)}.""")
-        return 1
     try:
         auth = resolve_auth(args.host, base)
     except ValueError as e:
         logger.error(f"""{hilight("[WebUI]", "fail")} {e}""")
         return 1
-    # a base config that cannot be read is shown, and fixed, on the page
-    engine = open_engine(args.path, args.tenants, logger, open_broken_base=True)
+    # a config that cannot be read is shown, and fixed, on the page; a --config file that
+    # is not there yet is made when the page saves it
+    try:
+        layer = layer_file(args.path, args.layer)
+        engine = open_engine(args.path, [], logger, layer=layer, open_broken_base=True)
+    except ValueError as e:
+        logger.error(f"""{hilight("[Config]", "fail")} {e}""")
+        return 1
     snapshot = engine.source.snapshot()
     if not snapshot.tenants and snapshot.error is None:
         logger.info(
-            f"""{hilight("[Config]", "info")} Nothing to monitor yet: add an item to {base} in the web UI."""
+            f"""{hilight("[Config]", "info")} Nothing to monitor yet: add an item to {layer or base} in the web UI."""
         )
     where = urls(args.host, args.port)
     mcp = None

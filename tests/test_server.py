@@ -199,7 +199,7 @@ def test_validate(client: TestClient) -> None:
     bad = client.post(
         "/api/config/validate", json={"file": "tenant:bob", "content": "[monitor]\nx = 1\n"}
     )
-    assert bad.json()["valid"] is False and "user section" in bad.json()["error"]
+    assert bad.json()["valid"] is False and "item section" in bad.json()["error"]
 
 
 def test_log_records(client: TestClient, log_handler: LogBroadcastHandler) -> None:

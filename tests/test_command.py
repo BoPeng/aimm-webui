@@ -32,18 +32,17 @@ def test_the_command_is_registered() -> None:
     result = subprocess.run(
         [_aimm(), "webui", "--help"], capture_output=True, text=True, check=True
     )
-    assert "--port" in result.stdout and "FILE" in result.stdout
+    assert "--port" in result.stdout and "--config" in result.stdout
 
 
 def test_aimm_webui_serves_the_page(tmp_path: Path) -> None:
-    home = tmp_path / "home"
     config = tmp_path / "config.toml"
     config.write_text("[monitor]\n")
     port = _free_port()
-    env = {**os.environ, "AIMM_HOME": str(home), "HOME": str(tmp_path)}
+    env = {**os.environ, "AIMM_HOME": str(tmp_path), "HOME": str(tmp_path)}
     env.pop("AIMM_WEBUI_AUTH", None)
     process = subprocess.Popen(
-        [_aimm(), "webui", "-r", str(config), "--port", str(port)],
+        [_aimm(), "webui", "--port", str(port)],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -71,4 +70,4 @@ def test_aimm_webui_serves_the_page(tmp_path: Path) -> None:
     assert process.returncode == 0, output
     assert f"The web UI is at http://127.0.0.1:{port}" in output.replace("\n", " ")
     # the database and the log are next to the config, never in the real home
-    assert (tmp_path / "aimm.db").exists()
+    assert (tmp_path / "default.db").exists()

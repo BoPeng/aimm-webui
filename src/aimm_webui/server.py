@@ -58,7 +58,12 @@ from .auth import (
     origin_matches_host,
 )
 from .chat import configure_module, run_chat
-from .configs import BASE, ConfigFiles, sections
+from .configs import (
+    BASE,
+    LAYER,
+    ConfigFiles,
+    sections,
+)
 from .logs import LogBroadcastHandler, plain
 from .pages import (
     VncSettings,
@@ -536,6 +541,8 @@ def create_app(
             raise HTTPException(status_code=404, detail=str(e)) from None
         if error is not None:
             code = 409 if error.startswith("conflict") else 400
+            if need_files().get(file_id).read_only:
+                code = 403
             return JSONResponse(
                 status_code=code, content={"ok": False, "error": error, "mtime": mtime}
             )
@@ -603,8 +610,15 @@ def create_app(
             await websocket.send_json({"type": "done", "exit_code": 1})
             await websocket.close()
             return
+        if target.read_only:
+            text = f"{target.path.name} is read-only: choose another file to change."
+            await websocket.send_json({"type": "message", "kind": "error", "text": text})
+            await websocket.send_json({"type": "done", "exit_code": 1})
+            await websocket.close()
+            return
         base = None if target.id == BASE else need_files().base
-        await run_chat(websocket, target.path, base, logger, saved=reload_config)
+        layer = target.id == LAYER
+        await run_chat(websocket, target.path, base, logger, saved=reload_config, layer=layer)
         with contextlib.suppress(RuntimeError):
             await websocket.close()
 

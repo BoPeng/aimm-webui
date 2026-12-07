@@ -43,6 +43,8 @@ if sys.version_info >= (3, 11):
 else:
     import tomli as tomllib
 
+# the id of the user's own file over the base
+LAYER = "config"
 BASE = "base"
 TENANT_PREFIX = "tenant:"
 # what the browser sees in place of a secret
@@ -111,6 +113,17 @@ class ConfigFile:
     path: Path
     # the tenant whose file it is (the base: "default" when there are no tenants' files)
     tenant: str | None
+    # the config under the user's own file is only read
+    under_layer: bool = False
+
+    @property
+    def read_only(self: "ConfigFile") -> bool:
+        """Whether the page may not change the file.
+
+        It is the config under the user's own file (``--config``), or it exists and is not
+        writable.
+        """
+        return self.under_layer or (self.path.is_file() and not os.access(self.path, os.W_OK))
 
     def info(self: "ConfigFile") -> Dict[str, Any]:
         exists = self.path.is_file()
@@ -119,9 +132,10 @@ class ConfigFile:
             "id": self.id,
             "path": str(self.path),
             "name": self.path.name,
-            "kind": "base" if self.id == BASE else "tenant",
+            "kind": "base" if self.id == BASE else "layer" if self.id == LAYER else "tenant",
             "tenant": self.tenant,
             "exists": exists,
+            "read_only": self.read_only,
             "mtime": stat.st_mtime if stat else None,
             "size": stat.st_size if stat else 0,
         }
@@ -146,12 +160,20 @@ class ConfigFiles:
         if source.base_path is None:
             raise ValueError("The web UI needs a base config file.")
         self.base: Path = source.base_path
+        # the user's own file over the base (--config), if one was given
+        self.layer: Path | None = source.layer_path
         self.tenant_paths = list(source.tenant_paths)
         self.logger = logger
         # the secrets of each file, from its last read
         self._secrets: Dict[str, SecretMap] = {}
 
     def files(self: "ConfigFiles") -> List[ConfigFile]:
+        if self.layer is not None:
+            return [
+                ConfigFile(BASE, self.base, None, under_layer=True),
+                # the account is named after the file
+                ConfigFile(LAYER, self.layer, self.layer.stem),
+            ]
         found = [ConfigFile(BASE, self.base, None if self.tenant_paths else DEFAULT_TENANT)]
         found += [ConfigFile(TENANT_PREFIX + p.stem, p, p.stem) for p in self.tenant_paths]
         return found
@@ -191,6 +213,15 @@ class ConfigFiles:
     def _check(self: "ConfigFiles", found: ConfigFile, content: str) -> None:
         """Build the configuration with ``content`` as the file; raise if it is wrong."""
         data = _parse(content)
+        if self.layer is not None:
+            # one configuration of two files, with none of a tenant's limits
+            base = data if found.id == BASE else _read(self.base)
+            layer = data if found.id == LAYER else _read(self.layer)
+            merged = tenant_config_data(base, TenantData(layer))
+            Config.from_dict(
+                merged, self.logger, partial=not merged.get("item"), account=self.layer.stem
+            )
+            return
         if found.id == BASE:
             base = data
             tenants = {p.stem: _read(p) for p in self.tenant_paths}
@@ -202,7 +233,9 @@ class ConfigFiles:
         settings = monitor_settings(base)
         for name, values in tenants.items():
             check_tenant_sections(name, values, settings)
-            Config.from_dict(tenant_config_data(base, TenantData(values)), self.logger)
+            Config.from_dict(
+                tenant_config_data(base, TenantData(values)), self.logger, account=name
+            )
 
     def write(
         self: "ConfigFiles", file_id: str, content: str, base_mtime: float | None = None
@@ -214,6 +247,8 @@ class ConfigFiles:
         """
         found = self.get(file_id)
         current = found.path.stat().st_mtime if found.path.is_file() else None
+        if found.read_only:
+            return current, f"{found.path.name} is read-only."
         if base_mtime is not None and current is not None and abs(current - base_mtime) > 0.001:
             return current, "conflict: the file changed on disk"
         content = self.restore(file_id, content)

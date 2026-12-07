@@ -9,12 +9,14 @@ aimm-configure's ``chat(file, ui, base=...)`` talks to the user through a ``Chat
   "cancelled"}``;
 - from the page: ``{"type": "answer", "value"}``, and ``{"type": "cancel"}`` to end the chat.
 
-aimm-configure is optional: without it the chat says how to install it.
+aimm-configure is optional: without it, or with one older than the web UI needs, the chat says
+what to install.
 """
 
 from __future__ import annotations
 
 import importlib
+import inspect
 from logging import Logger
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, List
@@ -22,6 +24,9 @@ from typing import Any, Awaitable, Callable, Dict, List
 from fastapi import WebSocket, WebSocketDisconnect
 
 INSTALL_HINT = "The configure chat needs aimm-configure: pip install aimm-configure"
+UPDATE_HINT = (
+    'The configure chat needs a newer aimm-configure: pip install -U "aimm-configure>=0.1.2"'
+)
 YES = ("y", "yes", "true", "1")
 
 
@@ -31,6 +36,12 @@ def configure_module() -> Any:
         return importlib.import_module("aimm_configure")
     except ImportError:
         return None
+
+
+def too_old(module: Any) -> bool:
+    """Whether its chat() is from before 0.1.2, which added ``layer``."""
+    parameters = inspect.signature(module.chat).parameters.values()
+    return not any(p.name == "layer" or p.kind is p.VAR_KEYWORD for p in parameters)
 
 
 class WebSocketChatUI:
@@ -108,6 +119,7 @@ async def run_chat(
     base: Path | None,
     logger: Logger | None = None,
     saved: Callable[[], Awaitable[None]] | None = None,
+    layer: bool = False,
 ) -> None:
     """Run the configure chat on ``file`` (over ``base``) with the page, until it ends.
 
@@ -117,11 +129,14 @@ async def run_chat(
     module = configure_module()
     done: Dict[str, Any] = {"type": "done", "exit_code": 0, "saved": False, "cancelled": False}
     try:
-        if module is None:
-            await ui.say(INSTALL_HINT, "error")
+        if module is None or too_old(module):
+            await ui.say(INSTALL_HINT if module is None else UPDATE_HINT, "error")
             done["exit_code"] = 1
         else:
-            done["saved"] = bool(await module.chat(file, ui, base=base, logger=logger))
+            options: Dict[str, Any] = {"base": base, "logger": logger}
+            if layer:
+                options["layer"] = True
+            done["saved"] = bool(await module.chat(file, ui, **options))
     except EOFError:
         done["cancelled"] = True
     except Exception as e:

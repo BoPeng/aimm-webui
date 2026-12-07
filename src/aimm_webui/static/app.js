@@ -13,7 +13,7 @@
 
   const state = {
     csrf: null,
-    fileId: "base",
+    fileId: null, // chosen on the first load: the first file that can be changed
     files: [],
     tenant: null, // the tenant shown (null: every tenant)
     status: null, // the last /api/status
@@ -198,6 +198,7 @@
     editor.getValue = editor.getValue.bind(editor);
     editor.setValue = editor.setValue.bind(editor);
     editor.getScrollInfo = editor.getScrollInfo.bind(editor);
+    editor.setReadOnly = (v) => editor.setOption("readOnly", v);
   } else {
     // Fallback: plain textarea if CodeMirror failed to load.
     const textarea = document.createElement("textarea");
@@ -210,6 +211,7 @@
       getScrollInfo: () => ({ top: textarea.scrollTop }),
       on: () => {},
       refresh: () => {},
+      setReadOnly: (v) => { textarea.readOnly = v; },
     };
     textarea.addEventListener("input", onEditorChange);
     textarea.addEventListener("keydown", (e) => {
@@ -231,7 +233,12 @@
 
   // The config files: the base config, and each tenant's file. The editor shows one.
   const fileLabel = (f) =>
-    f.kind === "base" ? (f.tenant ? f.name : `${f.name} (base config)`) : `${f.name} (tenant ${f.tenant})`;
+    (f.kind === "layer"
+      ? `${f.name} (your settings)`
+      : f.kind === "base"
+        ? f.tenant ? f.name : `${f.name} (base config)`
+        : `${f.name} (tenant ${f.tenant})`) +
+    (f.read_only ? " 🔒 read-only" : "");
 
   const renderFileSelect = () => {
     const select = $("#file-select");
@@ -248,7 +255,8 @@
     const files = await (await api("/api/config/files")).json();
     state.files = files.files || [];
     if (!state.files.length) return;
-    state.fileId = state.files.some((f) => f.id === fileId) ? fileId : state.files[0].id;
+    const writable = state.files.find((f) => !f.read_only) || state.files[0];
+    state.fileId = state.files.some((f) => f.id === fileId) ? fileId : writable.id;
     renderFileSelect();
     const f = currentFile();
     $("#config-name").textContent = f.path;
@@ -262,7 +270,12 @@
     state.sections = Array.isArray(res.sections) ? res.sections : scanSectionsClient(res.content);
     renderGutter();
     $("#save-btn").disabled = true;
-    if (res.has_masked_secrets) {
+    // a read-only file is shown without anything that would change it
+    editor.setReadOnly(!!f.read_only);
+    $(".editor-pane").classList.toggle("read-only", !!f.read_only);
+    if (f.read_only) {
+      setEditorStatus("🔒 This file is read-only.", "ok");
+    } else if (res.has_masked_secrets) {
       setEditorStatus(
         `🔒 Secrets masked as "${res.mask_token}" — leave them alone to preserve, or type over to replace.`,
         "ok"
@@ -316,6 +329,7 @@
   };
 
   const saveConfig = async () => {
+    if (currentFile()?.read_only) return;
     // If a debounced validate is pending, cancel it — the server will
     // re-validate on PUT anyway.
     if (validateTimer) {
@@ -1024,13 +1038,19 @@
       (again
         ? ""
         : `<p>Chat with the configuration assistant to add a search, set up notifications, or change any setting. It edits your config file for you.</p>`) +
-      (file ? `<p class="chat-scope">It edits ${esc(fileLabel(file))}.</p>` : "") +
+      (file
+        ? `<p class="chat-scope">${
+            file.read_only
+              ? `${esc(file.name)} is read-only. Choose another file to chat about changes.`
+              : `It edits ${esc(fileLabel(file))}.`
+          }</p>`
+        : "") +
       (installed
         ? ""
         : `<p class="chat-error">The chat needs aimm-configure: <code>pip install aimm-configure</code>, then restart aimm webui.</p>`) +
       `<button type="button" class="chat-start">${again ? "Start new chat" : "Start chat"}</button>`;
     const start = card.querySelector(".chat-start");
-    start.disabled = !installed || !file;
+    start.disabled = !installed || !file || !!file.read_only;
     start.addEventListener("click", startConfigureChat);
     $("#chat-messages").appendChild(card);
     chatScrollToEnd();

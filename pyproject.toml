@@ -1,6 +1,6 @@
 [project]
 name = "aimm-webui"
-version = "0.1.2"
+version = "0.1.3"
 description = "The web UI of AI Marketplace Monitor: `aimm webui`"
 readme = "README.md"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
@@ -27,6 +27,7 @@ jwt = ["pyjwt[crypto]>=2.8"]
 
 [project.urls]
 Homepage = "https://github.com/BoPeng/aimm-webui"
+Documentation = "https://ai-marketplace-monitor.readthedocs.io/en/latest/modular/aimm-webui/index.html"
 
 [project.entry-points."aimm_core.commands"]
 webui = "aimm_webui.cli:add_command"

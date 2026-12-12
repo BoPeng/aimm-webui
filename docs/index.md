@@ -21,4 +21,4 @@ and serves a web page beside it, at http://127.0.0.1:8467 by default. On the pag
 
 ## What it provides
 
-- [Commands](commands.md): how to set it up and its options
+- [Command `aimm webui`](commands.md): which file it uses, the MCP endpoint, signing in, the browser view, and managing plugins
